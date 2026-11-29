@@ -47,7 +47,7 @@
 
 ```bash
 cd <будь-який репо>
-claude -w <ключ> --plugin-dir ~/Documents/Study/ai-orchestrator --agent orchestrator
+claude -w <назва> --plugin-dir ~/Documents/Study/ai-orchestrator --agent ai-orchestrator:orchestrator
 > зроби https://github.com/org/repo/issues/42
 > зроби https://company.atlassian.net/browse/PROJ-123
 > зроби <вставлений текст тікета>
@@ -280,13 +280,17 @@ artifact: <шлях до файлу>
 - `.orchestrator/` ніколи не потрапляє в коміт (`.git/info/exclude`).
 - Адаптери трекера в v1 лише **читають** тікет і пишуть коментар; статуси тікета не змінюють.
 
-## 12. Що перевірити першим кроком реалізації
+## 12. Технічні питання — результати перевірки (2026-11-29)
 
-1. Як називається агент плагіна для `--agent` (`orchestrator` чи `ai-orchestrator:orchestrator`).
-2. Чи може агент, запущений через `--agent`, викликати сабагентів (інструмент `Agent` у `tools`).
-3. Як працює `-w`: від якої гілки створює worktree, де кладе, як називає гілку.
-4. Чи можна технічно (hook або permissions) заборонити оркестратору `Read` поза `.orchestrator/`. Якщо ні — тримається на інструкції.
-5. Чи можна задати рівень effort для кожного агента у frontmatter (поряд з `model:`).
+Джерело: документація Claude Code (sub-agents, plugins) + пробний запуск у тестовому репо.
+
+1. **Ім'я агента для `--agent`:** агенти плагіна мають префікс — `ai-orchestrator:orchestrator`. Сабагенти: `ai-orchestrator:analyst` тощо.
+2. **Сабагенти з `--agent`:** так, якщо `Agent` є в `tools`. Промпт агента замінює стандартний системний промпт, `CLAUDE.md` репо все одно підтягується. Вкладені сабагенти теж дозволені (до 3 рівнів), але ми їх не використовуємо.
+3. **`-w <name>`** (перевірено): створює worktree у `<repo>/.claude/worktrees/<name>`, гілку `worktree-<name>` від **поточного HEAD**. Тому оркестратор сам переключається на `agent/<ключ>-<slug>` від свіжого `origin/<base>`. Гілка `worktree-<name>` лишається — прибирається разом з worktree.
+4. **Заборона `Read` поза `.orchestrator/`:** у плагінних агентах `hooks` і `permissionMode` ігноруються, тож у v1 тримається на інструкції. Можна посилити пізніше через `hooks/hooks.json` плагіна.
+5. **Effort:** підтримується полем `effort:` (`low`…`max`) у frontmatter агента.
+6. **Skills у сабагентах:** поле `skills:` у frontmatter підвантажує **повний** текст skill на старті — так спільні `agent-report` і `artifacts` потрапляють у кожен сабагент без дублювання.
+7. **Обмеження середовища:** вкладений `claude -p` із сесії Claude Code не авторизується — живий прогін робить користувач у своєму терміналі.
 
 ## 13. Перевірка самого оркестратора
 
