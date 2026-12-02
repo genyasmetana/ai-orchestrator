@@ -157,14 +157,15 @@ host:
 - Підготовка (без сабагента):
   1. визначити трекер за посиланням, викликати адаптер трекера → `ticket.md`, ключ;
   2. визначити хостинг за `git remote`, взяти default branch;
-  3. переконатись, що гілка `agent/<ключ>-<slug>` від свіжого `origin/<default>`;
+  3. `git fetch` і стати на свіжий `origin/<default>` (detached) — аналітик читає актуальний код;
   4. додати `.orchestrator/` у `.git/info/exclude`.
+- **Назва гілки — за конвенцією проєкту.** Аналітик пропонує її першим рядком `spec.md` (`Branch: …`), користувач бачить і може змінити на чекпоінті; оркестратор створює гілку після «ок». Звідки конвенція (за пріоритетом): `branch:` у `.orchestrator.yml` → правила в `CLAUDE.md`/`AGENTS.md`/`CONTRIBUTING.md` → шаблон останніх гілок у `origin` (префікси `feat/`, `feature/`, `fix/`…, чи є ключ тікета) → запасний варіант `<type>/<ключ>-<slug>`.
 
 ### Сабагенти
 
 | Агент | Читає | Пише | Інструменти |
 |---|---|---|---|
-| analyst | `ticket.md`, код, docs репо | `spec.md` | Read, Grep, Glob, Write |
+| analyst | `ticket.md`, код, docs репо, імена гілок | `spec.md` (з назвою гілки) | Read, Grep, Glob, Bash (лише git read-only), Write |
 | planner | `spec.md`, код | `plan.md` | Read, Grep, Glob, Write |
 | implementer | `spec.md`, своя задача з `plan.md`, `verify.md`/`review.md` при фіксі | код, `tasks/NN-report.md` | Read, Grep, Glob, Edit, Write, Bash |
 | test-writer | `spec.md`, код | тести, `tests-report.md` | Read, Grep, Glob, Edit, Write, Bash |
@@ -256,7 +257,7 @@ artifact: <шлях до файлу>
   "ticket_url": "https://company.atlassian.net/browse/PROJ-123",
   "tracker": "jira",
   "host": "github",
-  "branch": "agent/PROJ-123-status-badge-dot",
+  "branch": "feat/PROJ-123-status-badge-dot",
   "base": "develop",
   "stage": "verify",
   "tasks": [{"id": 1, "title": "...", "status": "done"}],
@@ -286,7 +287,7 @@ artifact: <шлях до файлу>
 
 1. **Ім'я агента для `--agent`:** агенти плагіна мають префікс — `ai-orchestrator:orchestrator`. Сабагенти: `ai-orchestrator:analyst` тощо.
 2. **Сабагенти з `--agent`:** так, якщо `Agent` є в `tools`. Промпт агента замінює стандартний системний промпт, `CLAUDE.md` репо все одно підтягується. Вкладені сабагенти теж дозволені (до 3 рівнів), але ми їх не використовуємо.
-3. **`-w <name>`** (перевірено): створює worktree у `<repo>/.claude/worktrees/<name>`, гілку `worktree-<name>` від **поточного HEAD**. Тому оркестратор сам переключається на `agent/<ключ>-<slug>` від свіжого `origin/<base>`. Гілка `worktree-<name>` лишається — прибирається разом з worktree.
+3. **`-w <name>`** (перевірено): створює worktree у `<repo>/.claude/worktrees/<name>`, гілку `worktree-<name>` від **поточного HEAD**. Тому оркестратор сам стає на свіжий `origin/<base>`, а робочу гілку (назва за конвенцією проєкту) створює після затвердження spec. Гілка `worktree-<name>` лишається — прибирається разом з worktree.
 4. **Заборона `Read` поза `.orchestrator/`:** у плагінних агентах `hooks` і `permissionMode` ігноруються, тож у v1 тримається на інструкції. Можна посилити пізніше через `hooks/hooks.json` плагіна.
 5. **Effort:** підтримується полем `effort:` (`low`…`max`) у frontmatter агента.
 6. **Skills у сабагентах:** поле `skills:` у frontmatter підвантажує **повний** текст skill на старті — так спільні `agent-report` і `artifacts` потрапляють у кожен сабагент без дублювання.

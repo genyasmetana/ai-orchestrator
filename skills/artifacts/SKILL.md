@@ -48,7 +48,9 @@ labels: [a, b]
 
 ## spec.md (analyst)
 
-Sections, in this order:
+First line: `Branch: <name>` — the proposed work branch, following the project's naming convention (the line below it may say where the convention came from, e.g. `<!-- convention: recent branches feat/… -->`). The user can change it at approval.
+
+Then sections, in this order:
 1. **Goal** — what must be true when done, in 1–3 sentences.
 2. **Context** — relevant files, modules and existing behaviour (with paths).
 3. **Requirements** — numbered, testable.
@@ -68,7 +70,7 @@ A numbered list of small tasks. Each task: title, files it touches, what "done" 
   "ticket_url": "https://...",
   "tracker": "github",
   "host": "github",
-  "branch": "agent/PROJ-123-short-slug",
+  "branch": "feat/PROJ-123-short-slug",
   "base": "main",
   "stage": "prepare | analyse | await_approval | plan | implement | test | verify | review | publish | done | blocked",
   "tasks": [{"id": "01", "title": "...", "status": "pending | done | failed"}],
@@ -77,3 +79,5 @@ A numbered list of small tasks. Each task: title, files it touches, what "done" 
   "history": [{"stage": "analyse", "status": "ok", "summary": "..."}]
 }
 ```
+
+`branch` is `null` until the spec is approved; then it holds the name from `spec.md`'s `Branch:` line (or the user's correction).

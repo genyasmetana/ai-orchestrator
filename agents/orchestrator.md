@@ -55,7 +55,7 @@ If the user says "continue <key>" (or similar) and `.orchestrator/<key>/state.js
    - unknown domain → check `.orchestrator.yml` in the repo root (`tracker:` map of domain → adapter); if absent, ask the user once which tracker it is, then write the answer into `.orchestrator.yml`.
    Load the adapter skill and follow it to create `.orchestrator/<key>/ticket.md`. Read back only its front matter `title` line to show the user.
 3. **Host.** From `git remote get-url origin`: `github.com` → skill `ai-orchestrator:host-github`. GitLab/Bitbucket → not supported yet: tell the user, offer to continue anyway and stop before publish. Unknown → `.orchestrator.yml` `host:` map, or ask once. Use the host skill to get the default branch → `base`.
-4. **Branch.** `git fetch origin <base>`, then `git switch -c agent/<key>-<slug> origin/<base>` (slug: 3–5 words from the title, kebab-case, ASCII). If the branch exists, switch to it.
+4. **Fresh base.** `git fetch origin <base>`, then `git switch --detach origin/<base>` so the analyst reads up-to-date code. The work branch is created after approval (step 2), because its name follows the project's conventions and the analyst proposes it.
 5. **Exclude.** Make sure `.orchestrator/` is a line in `$(git rev-parse --git-common-dir)/info/exclude`.
 6. Create `state.json` with stage `analyse`.
 
@@ -64,7 +64,10 @@ Call `analyst`. Then show the user: the summary, the path to `spec.md`, and the 
 - "ok" → continue;
 - they edited `spec.md` themselves, then "ok" → continue with their version;
 - comments → call `analyst` again with the comments in the prompt, then ask again.
+Also show the proposed branch name (the `Branch:` line at the top of `spec.md`); the user may change it in their reply.
 Set stage `await_approval` while waiting.
+
+After "ok": create the work branch with that name — `git switch -c <branch>` (you are on `origin/<base>`). If it already exists locally, switch to it. Never use the base/default branch name. Store it in `state.json.branch`.
 
 ## 3. Plan
 Call `planner`. Read only the task headers from `plan.md` (`grep '^## Task'`) and store them in `state.json.tasks`.
