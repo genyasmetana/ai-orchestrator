@@ -1,0 +1,12 @@
+{
+  "name": "ai-orchestrator-local",
+  "owner": {"name": "genyasmetana"},
+  "metadata": {"description": "Local marketplace for the ai-orchestrator plugin."},
+  "plugins": [
+    {
+      "name": "ai-orchestrator",
+      "source": "./",
+      "description": "Takes a ticket from any tracker and drives it to a change request via subagents."
+    }
+  ]
+}

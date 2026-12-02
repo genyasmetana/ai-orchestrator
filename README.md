@@ -11,7 +11,27 @@
 
 Дизайн: [docs/superpowers/specs/2026-11-27-orchestrator-design.md](docs/superpowers/specs/2026-11-27-orchestrator-design.md)
 
-## Запуск
+## Запуск у звичайному чаті Claude Code (вкладка Code)
+
+Плагін встановлений локально (один раз):
+
+```bash
+claude plugin marketplace add ~/Documents/Study/ai-orchestrator
+claude plugin install ai-orchestrator@ai-orchestrator-local
+```
+
+У новому чаті (найкраще з увімкненим worktree), відкритому в потрібному репо:
+
+```
+/ai-orchestrator:orchestrate https://github.com/<owner>/<repo>/issues/<n>
+```
+
+Якщо чат не у worktree — оркестратор сам створить worktree.
+
+Після змін у плагіні: підняти `version` у `plugin.json`, потім
+`claude plugin marketplace update ai-orchestrator-local && claude plugin update ai-orchestrator@ai-orchestrator-local` і перезапустити чат.
+
+## Запуск з терміналу
 
 ```bash
 cd <твій репо>
@@ -49,7 +69,7 @@ Jira, GitLab, Linear, Bitbucket — наступні адаптери (`skills/t
 ```
 .claude-plugin/plugin.json
 agents/      orchestrator + analyst, planner, implementer, test-writer, verifier, reviewer, publisher
-skills/      agent-report, artifacts (спільні) + адаптери tracker-github, tracker-text, host-github
+skills/      orchestrate (весь потік), agent-report, artifacts (спільні) + адаптери tracker-github, tracker-text, host-github
 docs/        дизайн
 ```
 

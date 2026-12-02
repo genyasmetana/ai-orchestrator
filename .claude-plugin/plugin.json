@@ -1,6 +1,6 @@
 {
   "name": "ai-orchestrator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Takes a ticket from any tracker and drives it to a change request: analyse, plan, implement, test, verify, review, publish. The orchestrator only delegates to subagents to keep its context small.",
   "author": { "name": "genyasmetana" },
   "repository": "https://github.com/genyasmetana/ai-orchestrator",
