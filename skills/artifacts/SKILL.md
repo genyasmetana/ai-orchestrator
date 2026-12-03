@@ -26,6 +26,38 @@ All paths are relative to the repository (worktree) root. `<key>` is the ticket 
 
 `.orchestrator/` is listed in `.git/info/exclude`. It must never be committed.
 
+## Project config (`.orchestrator.yml`, repo root, optional)
+
+Local to the repo (usually listed in `.git/info/exclude`). Every key is optional; defaults keep the standard flow.
+
+```yaml
+tracker:                 # domain → adapter name (tracker-<name>)
+  example.atlassian.net: jira
+host:                    # domain → adapter name (host-<name>)
+  gitlab.example.com: gitlab
+adapters:                # adapter name → absolute path to a local SKILL.md (wins over the plugin's skill)
+  tracker-jira: /abs/path/.claude/skills/tracker-jira/SKILL.md
+  host-gitlab: /abs/path/.claude/skills/host-gitlab/SKILL.md
+publish:
+  commit: true           # false → never git add/commit; changes stay in the working tree
+  push: true             # false → never push, never create or update a CR (implied by commit: false)
+tracker_on_done:
+  transition_to: null    # e.g. "Code Review" — target status the ticket is moved to after publish
+  comment: true          # false → no comment on the ticket
+```
+
+Adapter-specific sections (`jira:`, `gitlab:`, …) are read by those adapters only.
+
+## Adapters
+
+To use adapter `tracker-<name>` / `host-<name>`:
+1. If `.orchestrator.yml` `adapters:` has a path for it, `Read` that SKILL.md and follow it (run its commands from the repo root; files it references are next to it).
+2. Otherwise load the plugin skill `ai-orchestrator:tracker-<name>` / `ai-orchestrator:host-<name>` with the Skill tool.
+
+Adapter contract:
+- tracker: `fetch` (→ `ticket.md`), optional `comment`, optional `transition(status)` — move the ticket to the workflow status with that name (pick the transition whose **target status** matches, not the transition's own name); report the status it landed in.
+- host: `default_branch`, `push`, `create_cr`.
+
 ## ticket.md (same format for every tracker)
 
 ```markdown
@@ -75,7 +107,9 @@ A numbered list of small tasks. Each task: title, files it touches, what "done" 
   "stage": "prepare | analyse | await_approval | plan | implement | test | verify | review | publish | done | blocked",
   "tasks": [{"id": "01", "title": "...", "status": "pending | done | failed"}],
   "attempts": {"verify": 0, "review": 0, "escalated": false},
+  "publish": {"commit": true, "push": true},
   "cr_url": null,
+  "transitioned_to": null,
   "history": [{"stage": "analyse", "status": "ok", "summary": "..."}]
 }
 ```

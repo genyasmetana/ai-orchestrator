@@ -36,3 +36,7 @@ gh issue comment <n> --repo <owner>/<repo> --body "<text>"
 ```
 
 Used once, after the CR is created: `Change request opened: <cr url>`. Do not change labels, assignees or state.
+
+## transition
+
+Not supported: GitHub issues have no workflow statuses. Report that the status was not changed.

@@ -57,7 +57,29 @@ claude -w <назва> --plugin-dir ~/Documents/Study/ai-orchestrator --agent ai
 | Трекер | GitHub Issues, вставлений текст / локальний файл |
 | Хостинг коду | GitHub |
 
-Jira, GitLab, Linear, Bitbucket — наступні адаптери (`skills/tracker-*`, `skills/host-*`).
+Jira, GitLab, Linear, Bitbucket — наступні адаптери (`skills/tracker-*`, `skills/host-*`). Поки їх немає в плагіні, проєкт може підключити власні локальні адаптери через `.orchestrator.yml` (див. нижче).
+
+## Налаштування під проєкт: `.orchestrator.yml`
+
+Необов'язковий файл у корені репо (зазвичай у `.git/info/exclude`). Повний формат — у `skills/artifacts/SKILL.md`, розділ «Project config». Приклад: Jira + GitLab, нічого не комітимо й не пушимо, а тікет після роботи переводимо в Code Review:
+
+```yaml
+tracker:
+  mycompany.atlassian.net: jira
+host:
+  gitlab.mycompany.com: gitlab
+adapters:                       # локальні адаптери (шлях до SKILL.md)
+  tracker-jira: /abs/path/repo/.claude/skills/tracker-jira/SKILL.md
+  host-gitlab: /abs/path/repo/.claude/skills/host-gitlab/SKILL.md
+publish:
+  commit: false                 # зміни лишаються незакоміченими у worktree
+  push: false                   # без push і без MR
+tracker_on_done:
+  transition_to: "Code Review"  # цільовий статус тікета
+  comment: false
+```
+
+Без цього файлу все працює як раніше: коміт → push → PR.
 
 ## Вимоги
 
